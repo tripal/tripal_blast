@@ -27,6 +27,8 @@ then be expanded to include additional information including the alignment.
 Download formats are allow users to download these results in the familiar
 tabular, GFF3 or HTML NCBI formats.
 
+### ![Full documentation is available here](https://tripal.github.io/tripal_blast)
+
 ## Upgrade to Tripal4 and Drupal10
 
 This module is currently being actively upgraded to Drupal 10. **It should not
