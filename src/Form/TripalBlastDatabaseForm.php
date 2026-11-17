@@ -152,6 +152,71 @@ class TripalBlastDatabaseForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+
+    // Validate database path.
+    $path = trim($form_state->getValue('fld_text_path'));
+    $path_okay = TRUE;
+    if (!file_exists($path . '.pin')
+      && !file_exists($path . '.nin')
+      && !file_exists($path . '.psq')
+      && !file_exists($path . '.nsq')) {
+
+      $form_state->setErrorByName(
+        'fld_text_path',
+        $this->t('The specified BLAST database could not be found.')
+      );
+      $path_okay = FALSE;
+    }
+
+    // If database path is okay, then validate that database
+    // matches type.
+    if ($path_okay) {
+      $dbtype = $form_state->getValue('fld_text_type');
+      if ($dbtype === 'n' && !file_exists($path . '.nin')) {
+        $form_state->setErrorByName(
+          'fld_text_type',
+          $this->t('The specified BLAST database is not a nucleotide BLAST database.')
+        );
+      }
+      if ($dbtype === 'p' && !file_exists($path . '.pin')) {
+        $form_state->setErrorByName(
+          'fld_text_type',
+          $this->t('The specified BLAST database is not a protein BLAST database.')
+        );
+      }
+    }
+
+    // Validate regular expression.
+    $regexp = trim($form_state->getValue('fld_text_db_regexp'));
+    if ($regexp !== '') {
+      // Temporarily suppress PHP warnings from invalid regexes.
+      set_error_handler(static function () {
+      });
+      $valid = preg_match($regexp, 'test');
+      restore_error_handler();
+
+      if ($valid === FALSE) {
+        $form_state->setErrorByName(
+          'fld_text_db_regexp',
+          $this->t('The regular expression is not valid.')
+        );
+      }
+
+      // There must be a capture in the regex.
+      if (!preg_match('/\(.+\)/', $regexp)) {
+        $form_state->setErrorByName(
+          'fld_text_db_regexp',
+          $this->t('The regular expression must contain a set of parentheses to capture a value.')
+        );
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function save(array $form, FormStateInterface $form_state) {
     $blast_db = $this->entity;
 
