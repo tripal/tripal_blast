@@ -563,15 +563,23 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
 
     $this->blast_form->submitForm($form, $form_state);
 
-    $after = (int) $this->chado_connection->select('blastjob')
+    $records = $this->chado_connection->select('blastjob', 'J')
       ->condition('blast_program', $values['blast_program'])
-      ->countQuery()
+      ->fields('J', ['uuid', 'result_filestub'])
       ->execute()
-      ->fetchField();
+      ->fetchAll();
+    $after = count($records);
 
     $this->assertSame($before + 1, $after, 'Submission did not create a job record for ' . $values['blast_program']);
     $this->assertNotNull($form_state->getRedirect(), 'Expected a redirect after form submission but none was found.');
     $this->assertNotEmpty($_SESSION['blast_jobs'], "Expected a session variable for blast_jobs to be set after form submission but it was not found.");
+
+    // Validate that the filestub contains the UUID.
+    foreach ($records as $record) {
+      $uuid = $record->uuid;
+      $result_filestub = $record->result_filestub;
+      $this->assertStringContainsString($uuid, $result_filestub, 'Result filestub should always include the UUID');
+    }
   }
 
   /**
@@ -604,6 +612,9 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
     $job_service->method('jobsCreateTable')->willReturn(['#type' => 'table']);
 
     $this->container->set('tripal_blast.job_service', $job_service);
+    // Re-create the blast form that was created in setup() because
+    // we need the mock job service included.
+    $this->blast_form = TripalBlastForm::create($this->container);
 
     $build = $this->blast_form->buildForm([], new FormState(), 'nucleotide', 'nucleotide');
 
@@ -629,6 +640,9 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
       'files' => (object) ['query' => $query_file],
     ]);
     $this->container->set('tripal_blast.job_service', $job_service);
+    // Re-create the blast form that was created in setup() because
+    // we need the mock job service included.
+    $this->blast_form = TripalBlastForm::create($this->container);
 
     \Drupal::request()->query->set('resubmit', 'secret-id');
 
@@ -683,12 +697,11 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
 
     $job_service = $this->getMockBuilder(\Drupal\tripal_blast\Services\TripalBlastJobService::class)
       ->disableOriginalConstructor()
-      ->onlyMethods(['createBlastJob', 'jobsBlastMakeSecret'])
+      ->onlyMethods(['createBlastJob'])
       ->getMock();
     $job_service->expects($this->once())
       ->method('createBlastJob')
-      ->willReturn(2024);
-    $job_service->method('jobsBlastMakeSecret')->willReturn('encoded-job');
+      ->willReturn(['job_id' => 2024, 'uuid' => '1234b567-c85e-12f5-c325-718327814391']);
     $this->container->set('tripal_blast.job_service', $job_service);
 
     $form = [];
@@ -711,7 +724,7 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
     $this->assertNotNull($form_state->getRedirect(), "Expeccted a redirect object, but it was NULL.");
     $redirect_path = $form_state->getRedirect()->getInternalPath();
     $this->assertSame(
-      'blast/report/encoded-job',
+      'blast/report/1234b567-c85e-12f5-c325-718327814391',
       $redirect_path,
       "We expected the redirect route to be 'blast/report/encoded-job' but it was $redirect_path."
     );
@@ -1009,17 +1022,16 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
 
     $job_service = $this->getMockBuilder(\Drupal\tripal_blast\Services\TripalBlastJobService::class)
       ->disableOriginalConstructor()
-      ->onlyMethods(['createBlastJob', 'jobsBlastMakeSecret'])
+      ->onlyMethods(['createBlastJob'])
       ->getMock();
 
     $job_service->expects($this->once())
       ->method('createBlastJob')
-      ->willReturnCallback(function (array $submission) use (&$captured_submission): int {
+      ->willReturnCallback(function (array $submission) use (&$captured_submission): ?array {
         $captured_submission = $submission;
-        return 2024;
+        return ['job_id' => 2024, 'uuid' => '1234b567-c85e-12f5-c325-718327814391'];
       });
 
-    $job_service->method('jobsBlastMakeSecret')->willReturn('encoded-job');
     $this->container->set('tripal_blast.job_service', $job_service);
 
     $form = [];
