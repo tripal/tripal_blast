@@ -143,6 +143,9 @@ class TripalBlastJobServiceTest extends ChadoTestKernelBase {
     $this->container->set('tripal_chado.database', $this->chado_connection);
 
     $this->fixture_dir = $this->module_path . '/tests/fixtures/Chlamydomonas_reinhardtii_v5.6';
+
+    // Initialize a uuid so we do not need to call createJobDirectory().
+    $this->blast_job_service->setUuid();
   }
 
   /**

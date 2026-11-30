@@ -150,6 +150,33 @@ class TripalBlastJobService {
   }
 
   /**
+   * A setter for the class uuid variable.
+   *
+   * This allows us to bypass calling createJobDirectory() if we want,
+   * such as in a phpunit test.
+   *
+   * @param string|null $uuid
+   *   A 36-character string containing a UUID, or if NULL, then generate
+   *   a new uuid.
+   */
+  public function setUuid(?string $uuid = NULL) {
+    if (is_null($uuid)) {
+      $uuid = $this->uuidService->generate();
+    }
+    $this->uuid = $uuid;
+  }
+
+  /**
+   * A getter for the class uuid variable.
+   *
+   * @return string
+   *   A 36-character string containing a UUID.
+   */
+  public function getUuid(): string {
+    return $this->uuid;
+  }
+
+  /**
    * Retrieve the number of recent jobs.
    */
   public function jobsCountRecentJobs() {
@@ -441,11 +468,11 @@ class TripalBlastJobService {
       chmod($module_dir, 0777);
     }
 
-    // Get a uuid and store it.
-    $this->uuid = $this->uuidService->generate();
+    // Get a new uuid and store it.
+    $this->setUuid();
 
     // Create the unique directory.
-    $unique_dir = $module_dir . '/' . $this->uuid;
+    $unique_dir = $module_dir . '/' . $this->getUuid();
     if (is_dir($unique_dir)) {
       throw new \Exception("Duplicate UUID $unique_dir");
     }
@@ -556,6 +583,12 @@ class TripalBlastJobService {
       throw new \Exception("The value supplied for parameter 'query_file' does not exist. The value supplied was: " . $job_parameters['query_file']);
     }
 
+    // Set the UUID for the job.
+    if (!$this->uuid) {
+      throw new \Exception('UUID is not set, this means createJobDirectory() or setUuid() was not called first');
+    }
+    $job_parameters['uuid'] = $this->getUuid();
+
     // Set default for result_filestub parameter if not set.
     if (!array_key_exists('result_filestub', $job_parameters)) {
       // We want to save all result files (.asn, .xml, .tsv, .html) in the
@@ -568,9 +601,6 @@ class TripalBlastJobService {
     if (!array_key_exists('options', $job_parameters)) {
       $job_parameters['options'] = [];
     }
-
-    // Create a unique unguessable identifier for urls.
-    $job_parameters['uuid'] = $this->uuidService->generate();
 
     // Create the tripal job.
     $trpjob_args = [

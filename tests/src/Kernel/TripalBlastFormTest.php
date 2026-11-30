@@ -595,15 +595,23 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
 
     $blast_form->submitForm($form, $form_state);
 
-    $after = (int) $this->chado_connection->select('blastjob')
+    $records = $this->chado_connection->select('blastjob', 'J')
       ->condition('blast_program', $values['blast_program'])
-      ->countQuery()
+      ->fields('J', ['uuid', 'result_filestub'])
       ->execute()
-      ->fetchField();
+      ->fetchAll();
+    $after = count($records);
 
     $this->assertSame($before + 1, $after, 'Submission did not create a job record for ' . $values['blast_program']);
     $this->assertNotNull($form_state->getRedirect(), 'Expected a redirect after form submission but none was found.');
     $this->assertNotEmpty($_SESSION['blast_jobs'], "Expected a session variable for blast_jobs to be set after form submission but it was not found.");
+
+    // Validate that the filestub contains the UUID.
+    foreach ($records as $record) {
+      $uuid = $record->uuid;
+      $result_filestub = $record->result_filestub;
+      $this->assertStringContainsString($uuid, $result_filestub, 'Result filestub should always include the UUID');
+    }
   }
 
   /**
