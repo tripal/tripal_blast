@@ -524,8 +524,11 @@ class TripalBlastJobService {
       $job_parameters['options'] = [];
     }
 
-    // Create a unique unguessable identifier for urls.
-    $job_parameters['uuid'] = $this->uuidService->generate();
+    // Set the UUID for the job.
+    if (!$this->uuid) {
+      throw new \Exception('UUID is not set, this means createJobDirectory() was not called first');
+    }
+    $job_parameters['uuid'] = $this->uuid;
 
     // Create the tripal job.
     $trpjob_args = [
