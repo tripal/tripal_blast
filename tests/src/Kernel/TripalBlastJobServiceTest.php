@@ -747,6 +747,7 @@ class TripalBlastJobServiceTest extends ChadoTestKernelBase {
    *   - Expected exception message.
    *
    * @return void
+   *   No return value.
    *
    * @dataProvider provideDataFortestCreateBlastJobBlastDb
    */

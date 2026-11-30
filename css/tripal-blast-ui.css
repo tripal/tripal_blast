@@ -2,10 +2,10 @@
  * @file
  * Style Tripal BLAST UI page:
  */
- 
-/** 
+
+/**
  * Page, classes:
- */ 
+ */
 .tripal-blast-element-left {
   float: left;
   text-align: left;
@@ -21,9 +21,9 @@
   height: 0;
 }
 
-/** 
+/**
  * Tripal BLAST Navigation:
- */ 
+ */
 #tripal-blast-navigation {
   position: relative;
 }
@@ -44,7 +44,7 @@
   font-size: 0.9em;
 }
 
-/** 
+/**
  * Tripal BLAST Accordion:
  * Accordion override styles.
  * http://api.jqueryui.com/accordion/#theming
@@ -55,7 +55,7 @@
   color: #FFFFFF;
   cursor: pointer;
   display: block;
-  font-size: 1.7em; 
+  font-size: 1.7em;
   position: relative;
   margin: 2px 0 0 0;
   padding: 10px 10px 10px 60px;
@@ -81,14 +81,14 @@
 }
 
 .ui-accordion .ui-accordion-content {
-  background-color: #efefef;  
+  background-color: #efefef;
   border-top: 0;
 }
 
 .ui-accordion .ui-accordion-content h4,
 .ui-accordion .ui-accordion-content small {
   margin: 0;
-  padding: 0;	
+  padding: 0;
 }
 
 .ui-accordion .ui-accordion-content h4 {
@@ -97,13 +97,13 @@
 
 .ui-accordion .ui-accordion-content small {
   color: #777777;
-  font-size: 0.9em;	
+  font-size: 0.9em;
   font-weight: 300;
 }
 
 .ui-accordion .tripal-blast-content-wrapper {
   border-bottom: 1px solid #FFFFFF;
-  padding: 18px 22px 18px 18px;	
+  padding: 18px 22px 18px 18px;
 }
 
 .ui-accordion .tripal-blast-content-wrapper:last-child {
