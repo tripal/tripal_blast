@@ -24,7 +24,7 @@ Navigate to the configuration pages for this module:
 
 and select **Tripal BLAST Databases**
 
-Click on the **+ Add Tripal BLAST Databse** button.
+Click on the **+ Add Tripal BLAST Database** button.
 
 Fill in the **Tripal BLAST database name** field with an appropriate name. It does not necessarily have to match the file name.
 
@@ -59,9 +59,28 @@ which will extract the first word in the header.
 !!! Note
     The > character will not be present in the blast database so you do not need to consider it.
 
+A more complex header from the SwissProt database may look like
+
+```
+>sp|Q8MCR6|MATK_LENCU Maturase K OS=Lens culinaris OX=3864 GN=matK PE=3 SV=1
+```
+
+A somewhat frightening regular expression to extract the `Q8MCR6` identifier from
+in between the first two `|` characters would be
+
+```
+/^[^\|]*\|([^\|]+)\|/
+```
+
 The linkout type for a link to an external database is the **Basic Link** type.
 
+The form filled out for our example:
+
+![Blast database add form with field information entered](admin-add-query-database.png)
+
 Once all the information is entered, click the **Save** button.
+
+![List of configured blast databases](admin-query-databases.png)
 
 ## How do I add a database to chado?
 
@@ -75,7 +94,7 @@ Of the four fields here, the **Database URL Prefix** is the one that is necessar
 
 This prefix is used to construct a specific URL to a specific sequence based on a sequence identifier.
 
-For our example above we would use this for the URL prefix:
+For our first example above we would use this for the URL prefix:
 
 ```
 https://www.ncbi.nlm.nih.gov/protein/
@@ -94,3 +113,13 @@ a plain-text FASTA sequence, we could use this as the URL prefix:
 ```
 https://www.ncbi.nlm.nih.gov/protein/{accession}?report=fasta&format=text
 ```
+
+For our second example, the URL prefix would be
+
+```
+https://www.uniprot.org/uniprot/
+```
+
+Here is the form ready to save for this second example:
+
+![Chado database add form with field information entered](admin-add-database-to-chado.png)
