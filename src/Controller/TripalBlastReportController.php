@@ -8,7 +8,7 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\tripal\Services\TripalJob;
-use Drupal\tripal_blast\TripalBlastLinkoutManager;
+use Drupal\tripal_blast\TripalBlastLinkout\TripalBlastLinkoutManager;
 use Drupal\tripal_blast\Services\TripalBlastJobService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
