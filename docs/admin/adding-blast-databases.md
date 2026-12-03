@@ -5,12 +5,23 @@
 
 You can configure the path to the database to any path available on your webserver.
 
-However, as an example for a basic setup, you can store your databases inside your
+However, as an example for a basic setup, you could store your databases inside your
 Drupal directory structure. For example, create the directory with this command:
 
 `mkdir /var/www/drupal/web/sites/default/files/blastdbs`
 
 And then place your compiled blast database files into this directory.
+
+!!! hint
+    If you want to follow along with our SwissProt example, you can download the Swissprot database compressed FASTA file with
+
+    `cd /var/www/drupal/web/sites/default/files/blastdbs/`
+
+    `wget ftp://ftp.ebi.ac.uk/pub/databases/uniprot/knowledgebase/uniprot_sprot.fasta.gz`
+
+    Then compile the blast database
+
+    `zcat uniprot_sprot.fasta.gz | makeblastdb -in - -dbtype prot -parse_seqids -hash_index -input_type fasta -title "UniProtKB/Swiss-Prot Release 2026_04 of 04-Nov-2026" -out uniprot_sprot`
 
 ## How do I add an external database to chado?
 
@@ -27,7 +38,7 @@ Of the four fields here, the **Database URL Prefix** is the one that is necessar
 
 This prefix is used to construct a specific URL to a specific sequence based on a sequence identifier.
 
-For our first example above we would use this for the URL prefix:
+An example of a URL prefix for a protein sequence from NCBI:
 
 ```
 https://www.ncbi.nlm.nih.gov/protein/
@@ -47,11 +58,14 @@ a plain-text FASTA sequence, we could use this as the URL prefix:
 https://www.ncbi.nlm.nih.gov/protein/{accession}?report=fasta&format=text
 ```
 
-For our SwissProt example, the URL prefix would be
+As our example here, we will use the SwissProt database. If you want to follow along, enter these values:
 
-```
-https://www.uniprot.org/uniprot/
-```
+| Form Field             | Value to enter                   |
+|------------------------|----------------------------------|
+| External Database Name | UniProtKB/Swiss-Prot             |
+| Database Description   | UniProtKB/Swiss-Prot is the expertly curated component of UniProtKB (produced by the UniProt consortium). |
+| Database URL           | https://expasy.org/sprot/        |
+| Database URL Prefix    | https://www.uniprot.org/uniprot/ |
 
 Here is the form ready to save for this example:
 
