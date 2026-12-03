@@ -8,7 +8,7 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\tripal\Services\TripalJob;
-use Drupal\tripal_blast\TripalBlastLinkoutManager;
+use Drupal\tripal_blast\TripalBlastLinkout\TripalBlastLinkoutManager;
 use Drupal\tripal_blast\Services\TripalBlastJobService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -34,7 +34,7 @@ class TripalBlastReportController extends ControllerBase {
   /**
    * Tripal blast linkout service.
    *
-   * @var Drupal\tripal_blast\TripalBlastLinkoutManager
+   * @var Drupal\tripal_blast\TripalBlastLinkout\TripalBlastLinkoutManager
    */
   protected TripalBlastLinkoutManager $linkoutManager;
 
