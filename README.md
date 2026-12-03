@@ -1,4 +1,4 @@
-![Tripal Dependency](https://img.shields.io/badge/Tripal-4.0--alpha1-brightgreen)
+![Tripal Dependency](https://img.shields.io/badge/Tripal-4.0--alpha4-brightgreen)
 ![Development Status](https://img.shields.io/badge/Status-Active%20Development-orange)
 
 **Developed by the University of Saskatchewan, Pulse Crop Bioinformatics team.**
@@ -29,9 +29,9 @@ tabular, GFF3 or HTML NCBI formats.
 
 ### ![Full documentation is available here](https://tripal.github.io/tripal_blast)
 
-## Upgrade to Tripal4 and Drupal10
+## Upgrade to Tripal4 and Drupal11+
 
-This module is currently being actively upgraded to Drupal 10. **It should not
+This module is currently being actively upgraded to Drupal 11+. **It should not
 yet be installed on a production site and given to users ;-) but we're getting
 there! For the current progress, check in the
 [upgrade release milestone](https://github.com/tripal/tripal_blast/milestone/1)
