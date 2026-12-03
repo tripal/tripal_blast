@@ -34,7 +34,7 @@ class TripalBlastReportController extends ControllerBase {
   /**
    * Tripal blast linkout service.
    *
-   * @var Drupal\tripal_blast\TripalBlastLinkoutManager
+   * @var Drupal\tripal_blast\TripalBlastLinkout\TripalBlastLinkoutManager
    */
   protected TripalBlastLinkoutManager $linkoutManager;
 
