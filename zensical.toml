@@ -26,3 +26,6 @@ nav = [
 [project.theme]
 logo = "images/TripalLogo_only.png"
 favicon = "images/TripalLogo_only.png"
+features = [
+    "navigation.expand",
+]
