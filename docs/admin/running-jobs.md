@@ -36,7 +36,7 @@ StandardError=append:/var/log/tripal_jobs_error.log
 
 Next create a systemd timer to run this service every 20 seconds. We will call this file
 ```
-etc/systemd/system/tripal_jobs.timer
+/etc/systemd/system/tripal_jobs.timer
 ```
 
 Create this file with the following content:
@@ -102,4 +102,4 @@ with this content:
 
 !!! note
 This configuration will run any pending tripal job, not just BLAST jobs.
-Unless you have a more complex site, this is likely what you will want to do.
+However, unless you have a more complex site, this is likely what you will want to do.

@@ -1,0 +1,96 @@
+
+# Adding BLAST databases to your site
+
+!!! warning "Under Development"
+
+    This documentation is still being developed as this module is being upgraded.
+
+## Where do I store my compiled BLAST databases?
+
+You can configure the path to the database to any path available on your webserver.
+
+However, as an example for a basic setup, you can store your databases inside your
+Drupal directory structure. For example, create the directory with this command:
+
+`mkdir /var/www/drupal/web/sites/default/files/blastdbs`
+
+And then place your compiled blast database files into this directory.
+
+## How do I add a database to the list of available databases?
+
+Navigate to the configuration pages for this module:
+
+**Tripal → Extensions → Tripal Blast**
+
+and select **Tripal BLAST Databases**
+
+Click on the **+ Add Tripal BLAST Databse** button.
+
+Fill in the **Tripal BLAST database name** field with an appropriate name. It does not necessarily have to match the file name.
+
+Fill in the **Database source path** with the full path to your compiled blast database, but without the file extension.
+
+Specify the **Database type** as appropriate.
+
+### Specifying Linkout Information
+
+The remaining fields are not required, but are recommended.
+A Linkout allows a site user to click on the "hit" sequence ID in a blast result, and be
+directed to a web site with information about that specific sequence.
+To do this, a chado database record needs to be available for the external database.
+See the section below on the method used to create the chado database record.
+
+The **Extract Regular Expression** specifies how to extract the sequence identifier from the FASTA header information.
+For example, a typical FASTA sequence header from NCBI
+
+```
+>AIL56045.1 maturase K (chloroplast) [Lens culinaris]
+```
+
+contains the unique identifier, followed by optional information which may include gene name, organism, and so on.
+
+A simple regular expression to extract the sequence identifier is
+
+```
+/^(\S+)/
+```
+
+which will extract the first word in the header.
+!!! Note
+    The > character will not be present in the blast database so you do not need to consider it.
+
+The linkout type for a link to an external database is the **Basic Link** type.
+
+Once all the information is entered, click the **Save** button.
+
+## How do I add a database to chado?
+
+Navigate to
+
+**Tripal → Tripal Terms → Manage External Databases → + Add a new database**
+
+Enter the name and description as appropriate.
+
+Of the four fields here, the **Database URL Prefix** is the one that is necessary to create a linkout to a blast hit.
+
+This prefix is used to construct a specific URL to a specific sequence based on a sequence identifier.
+
+For our example above we would use this for the URL prefix:
+
+```
+https://www.ncbi.nlm.nih.gov/protein/
+```
+
+and when our identifier `AIL56045.1` is combined with this prefix, we get the desired specific URL:
+
+```
+https://www.ncbi.nlm.nih.gov/protein/AIL56045.1
+```
+
+In some cases, the identifier needs to be in an internal location within the URL.
+For this case, use the `{accession}` token in the URL prefix. For example, if we want to link to
+a plain-text FASTA sequence, we could use this as the URL prefix:
+
+```
+https://www.ncbi.nlm.nih.gov/protein/{accession}?report=fasta&format=text
+```

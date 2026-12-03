@@ -1,5 +1,5 @@
 
-# Managing BLAST databases
+# Creating new BLAST databases
 
 !!! warning "Under Development"
 
