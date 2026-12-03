@@ -184,7 +184,6 @@ class TripalBlastJobService implements TrustedCallbackInterface {
    */
   public function getUuid(): string {
     return $this->uuid;
->>>>>>> origin/issue141-coding-standards
   }
 
   /**
