@@ -212,6 +212,22 @@ class TripalBlastDatabaseForm extends EntityForm {
         );
       }
     }
+
+    // Regex, Chado DB, and linkout type. If you have specified
+    // one, then you need to have all three.
+    $set = ['fld_text_db_regexp', 'fld_text_db_id', 'fld_text_db_linkout_type'];
+    $empty = [];
+    foreach ($set as $field) {
+      if (!trim($form_state->getValue($field))) {
+        $empty[] = $field;
+      }
+    }
+    if (count($empty) > 0 && count($empty) < 3) {
+      $form_state->setErrorByName(
+        $empty[0],
+        $this->t('If any of the last three fields is specified, then all three must be specified.')
+      );
+    }
   }
 
   /**
