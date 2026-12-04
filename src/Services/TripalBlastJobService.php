@@ -3,9 +3,12 @@
 namespace Drupal\tripal_blast\Services;
 
 use Drupal\Component\Uuid\UuidInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\tripal\Services\TripalJob;
 use Drupal\tripal\Services\TripalLogger;
 use Drupal\tripal_chado\Database\ChadoConnection;
@@ -54,11 +57,32 @@ class TripalBlastJobService {
   protected FileSystemInterface $fileSystem;
 
   /**
-   * UUID generator.
+   * UUID generator service.
    *
-   * @var Drupal\Component\Uuid\UuidInterface;
+   * @var Drupal\Component\Uuid\UuidInterface
    */
   protected UuidInterface $uuidService;
+
+  /**
+   * Drupal date formatter service.
+   *
+   * @var \Drupal\Core\Datetime\DateFormatterInterface
+   */
+  protected DateFormatterInterface $dateFormatter;
+
+  /**
+   * Configuration factory service.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected ConfigFactoryInterface $configFactory;
+
+  /**
+   * The current user account.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected AccountProxyInterface $currentUser;
 
   /**
    * The Tripal logger service.
@@ -66,6 +90,13 @@ class TripalBlastJobService {
    * @var Drupal\tripal\Services\TripalLogger
    */
   protected TripalLogger $logger;
+
+  /**
+   * Service for BLAST database configuration entities.
+   *
+   * @var \Drupal\tripal_blast\Services\TripalBlastDatabaseService
+   */
+  protected TripalBlastDatabaseService $databaseService;
 
   /**
    * A UUID for the current job. This is set by createJobDirectory().
@@ -85,21 +116,37 @@ class TripalBlastJobService {
    *   The drupal file system service.
    * @param Drupal\Component\Uuid\UuidInterface $uuidService
    *   Service to generate unique identifiers.
+   * @param Drupal\Core\Datetime\DateFormatterInterface $dateFormatter
+   *   The Drupal date formatter service.
+   * @param Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The Drupal configuration factory service.
+   * @param Drupal\Core\Session\AccountProxyInterface $currentUser
+   *   The current user service.
    * @param Drupal\tripal\Services\TripalLogger $logger
    *   The Tripal logger service.
+   * @param Drupal\tripal_blast\Services\TripalBlastDatabaseService $databaseService
+   *   Service for accessing BLAST database configuration entities.
    */
   public function __construct(
     Connection $drupal_connection,
     ChadoConnection $chado_connection,
     FileSystemInterface $fileSystem,
     UuidInterface $uuidService,
+    DateFormatterInterface $dateFormatter,
+    ConfigFactoryInterface $configFactory,
+    AccountProxyInterface $currentUser,
     TripalLogger $logger,
+    TripalBlastDatabaseService $databaseService,
   ) {
     $this->drupal_connection = $drupal_connection;
     $this->chado_connection = $chado_connection;
     $this->fileSystem = $fileSystem;
     $this->uuidService = $uuidService;
+    $this->dateFormatter = $dateFormatter;
+    $this->configFactory = $configFactory;
+    $this->currentUser = $currentUser;
     $this->logger = $logger;
+    $this->databaseService = $databaseService;
   }
 
   /**
@@ -161,7 +208,6 @@ class TripalBlastJobService {
           // @todo Check that the results are still available.
           // This is meant to replace the arbitrary only show jobs executed
           // less than 48 hrs ago.
-
           // Remove jobs from the list that are not of the correct program.
           if ($filter_jobs and !in_array($job->program, $programs)) {
             $add = FALSE;
@@ -202,7 +248,7 @@ class TripalBlastJobService {
       $rows[] = [
         $job->query_summary,
         $job->blastdb->db_name,
-        \Drupal::service('date.formatter')->format($job->date_submitted, 'medium'),
+        $this->dateFormatter->format($job->date_submitted, 'medium'),
         Markup::create('<a href="' . $result_link . '">See Results</a>'),
       ];
     }
@@ -221,13 +267,13 @@ class TripalBlastJobService {
   /**
    * Reveals the true job_id for your secret blast result.
    *
-   * @param $secret
-   *    The uuid of the job.
+   * @param string $secret
+   *   The uuid of the job.
    *
    * @return int|bool
-   *    The revealed tripal job_id, or FALSE if secret does not exist.
+   *   The revealed tripal job_id, or FALSE if secret does not exist.
    */
-  public function jobsBlastRevealSecret($secret): int|bool {
+  public function jobsBlastRevealSecret(string $secret): int|bool {
     $query = $this->drupal_connection->select('blastjob', 'B');
     $query->condition('B.uuid', $secret, '=');
     $query->addField('B', 'job_id', 'job_id');
@@ -286,8 +332,7 @@ class TripalBlastJobService {
     $job->blastdb = new \stdClass();
     if ($blastjob->target_blastdb) {
       // If a provided blast database was used then load details.
-      $config = \Drupal::service('tripal_blast.database_service')
-        ->getDatabaseConfig($blastjob->target_blastdb);
+      $config = $this->databaseService->getDatabaseConfig($blastjob->target_blastdb);
 
       if ($config) {
         $job->blastdb->db_name = $config['name'];
@@ -333,7 +378,7 @@ class TripalBlastJobService {
     // Note: the result_filestub is the absolute path to the files without the
     // file type suffix (i.e.: .xml, .tsv, .html, .gff, .asn). To determine the
     // URI we need to strip the DRUPAL_ROOT from the absolute path.
-    $public_path = \Drupal::service('file_system')->realpath('public://');
+    $public_path = $this->fileSystem->realpath('public://');
     $absolute_path = $blastjob->result_filestub;
     // If the absolute path is within the public:// directory then we can use
     // the public:// stream wrapper to create the URI.
@@ -483,7 +528,7 @@ class TripalBlastJobService {
     elseif (array_key_exists('target_blastdb', $job_parameters)) {
       if (is_numeric($job_parameters['target_blastdb'])) {
         // If the target_blastdb is set then we need to make sure it exists.
-        $database_config = \Drupal::service('tripal_blast.database_service')
+        $database_config = $this->databaseService
           ->getDatabaseConfig($job_parameters['target_blastdb']);
 
         if (!$database_config) {
@@ -570,7 +615,7 @@ class TripalBlastJobService {
       'blast_job',
       ['Drupal\tripal_blast\Services\TripalBlastJobService', 'runJob'],
       $trpjob_args,
-      \Drupal::currentUser()->id()
+      $this->currentUser->id()
     );
 
     // Now save the tripal job_id into the params.
@@ -654,11 +699,10 @@ class TripalBlastJobService {
 
     // Allow administrators to use an absolute path for these commands.
     // Defaults to using $PATH.
-    $blast_path = \Drupal::config('tripal_blast.settings')
-      ->get('tripal_blast_config_general.path');
+    $config = $this->configFactory->get('tripal_blast.settings');
+    $blast_path = $config->get('tripal_blast_config_general.path');
 
-    $blast_threads = \Drupal::config('tripal_blast.settings')
-      ->get('tripal_blast_config_general.threads');
+    $blast_threads = $config->get('tripal_blast_config_general.threads');
 
     // Strip the extension off the BLAST target.
     $suffix = [
