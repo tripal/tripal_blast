@@ -154,6 +154,7 @@ class TripalBlastForm extends FormBase {
       ];
     }
 
+    // The php system-wide file upload limit.
     $file_upload_max_size = Environment::getUploadMaxSize();
 
     // Attach library - service, style and JS.
@@ -169,8 +170,8 @@ class TripalBlastForm extends FormBase {
     if (!$output) {
       $form['config_error'] = [
         '#markup' => '<strong>'
-          . $this->t('The blast program path has not yet been configured by the site admin')
-          . '</strong>',
+        . $this->t('The blast program path has not yet been configured by the site admin')
+        . '</strong>',
       ];
       return $form;
     }
@@ -327,28 +328,36 @@ class TripalBlastForm extends FormBase {
     ];
 
     // We don't current support this well so disabling for now.
-    // $config_query_upload = $this->configFactory->get('tripal_blast.settings')
-    // ->get('tripal_blast_config_upload.allow_query');
-    // $is_query_upload_true = $config_query_upload ?? TRUE;.
-    if (FALSE) {
+    $config_query_upload = $this->configFactory->get('tripal_blast.settings')
+      ->get('tripal_blast_config_upload.allow_query') ?? TRUE;
+    if ($config_query_upload) {
       // Upload a file as an alternative to enter a query sequence.
-      $form['#attributes']['enctype'] = 'multipart/form-data';
+      $form['B']['query']['upload'] = [
+        '#type' => 'fieldset',
+        '#title' => $this->t('Or upload your own query FASTA:'),
+      ];
 
-      // # FIELD: FILE UPLOAD.
-      $form['B']['query']['UPLOAD'] = [
-        '#title' => 'Or upload your own query FASTA:  ',
-        '#type' => 'managed_file',
-        '#description' => $this->t('The file should be a plain-text FASTA
-              (.fasta, .fna, .fa, .fas) file. In other words, it cannot have formatting as is the
-              case with MS Word (.doc, .docx) or Rich Text Format (.rtf). It cannot be greater
-              than %max_size in size. <strong>Don\'t forget to press the Upload button before
-              attempting to submit your BLAST.</strong>',
-          ['%max_size' => round($file_upload_max_size / 1024 / 1024, 1) . 'MB']
-        ),
-        '#upload_validators' => [
-          'file_validate_extensions' => ['fasta fna fa fas'],
-          'file_validate_size' => [$file_upload_max_size],
-        ],
+      //
+      // # FIELD: HTML5 QUERY FILE UPLOAD.
+      // Upload a file as an alternative to entering a query sequence.
+      $form['B']['query']['upload']['description'] = [
+        '#markup' => '<div class="tripal-importer-describe-upload">' .
+        $this->t('The file should be a plain-text FASTA
+          (.fasta, .fas, .fa, .fna, .faa) file. In other words, it cannot have formatting as is the
+          case with MS Word (.doc, .docx) or Rich Text Format (.rtf). It cannot be greater
+          than %max_size in size. <strong>Don\'t forget to press the Upload File button before
+          attempting to submit your BLAST.</strong>',
+          ['%max_size' => round($file_upload_max_size / 1024 / 1024, 1) . 'MB'])
+        . '</div>',
+      ];
+
+      $form['B']['query']['upload']['UPLOAD'] = [
+        '#type' => 'html5_file',
+        '#description' => '',
+        '#usage_type' => 'tripal_blast_query',
+        '#usage_module' => 'tripal_blast',
+        '#usage_id' => 0,
+        '#allowed_types' => ['fasta', 'fas', 'fa', 'fna', 'faa'],
       ];
     }
 
@@ -382,25 +391,37 @@ class TripalBlastForm extends FormBase {
       '#default_value' => $defaults['SELECT_DB'],
     ];
 
-    // @todo We don't currently support this well so it's disabled for now.
-    // Allow target upload - allow target configuration set to TRUE.
-    if (FALSE) {
-      $form['#attributes']['enctype'] = 'multipart/form-data';
+    $config_target_upload = $this->configFactory->get('tripal_blast.settings')
+      ->get('tripal_blast_config_upload.allow_target') ?? TRUE;
+    if ($config_target_upload) {
 
       //
-      // # FIELD: FILE UPLOAD.
-      $form['B']['db']['DBUPLOAD'] = [
+      // # FIELD: HTML5 TARGET FILE UPLOAD.
+      // Upload a file as an alternative to selecting a database.
+      $form['B']['db']['upload'] = [
+        '#type' => 'fieldset',
         '#title' => $this->t('Or upload your own dataset:'),
-        '#type' => 'managed_file',
-        '#description' => $this->t('The file should be a plain-text FASTA (.fasta, .fna, .fa) file.
-                In other words, it cannot have formatting as is the case with MS Word (.doc, .docx)
-                or Rich Text Format (.rtf). It cannot be greater than %max_size in size.
-                <strong>Don\'t forget to press the Upload button before attempting to submit your BLAST.</strong>',
-          ['%max_size' => round($file_upload_max_size / 1024 / 1024, 1) . 'MB']),
-        '#upload_validators' => [
-          'file_validate_extensions' => ['fasta fna fa'],
-          'file_validate_size' => [$file_upload_max_size],
-        ],
+      ];
+
+      // # FIELD: FILE UPLOAD.
+      $form['B']['db']['upload']['description'] = [
+        '#markup' => '<div class="tripal-importer-describe-upload">' .
+        $this->t('The file should be a plain-text FASTA
+          (.fasta, .fas, .fa, .fna, .faa) file. In other words, it cannot have formatting as is the
+          case with MS Word (.doc, .docx) or Rich Text Format (.rtf). It cannot be greater
+          than %max_size in size. <strong>Don\'t forget to press the Upload File button before
+          attempting to submit your BLAST.</strong>',
+          ['%max_size' => round($file_upload_max_size / 1024 / 1024, 1) . 'MB'])
+        . '</div>',
+      ];
+
+      $form['B']['db']['upload']['DBUPLOAD'] = [
+        '#type' => 'html5_file',
+        '#description' => '',
+        '#usage_type' => 'tripal_blast_target',
+        '#usage_module' => 'tripal_blast',
+        '#usage_id' => 1,
+        '#allowed_types' => ['fasta', 'fas', 'fa', 'fna', 'faa'],
       ];
     }
 
@@ -600,6 +621,9 @@ class TripalBlastForm extends FormBase {
       // ASN.1+ format to provide multiple download type options from the
       // same BLAST.
       $blastdb_with_path = $form_state->getValue('upDB_path');
+      // This path will be in the user's directory, e.g.
+      // /var/www/drupal/web/sites/default/files/tripal/users/1/file.fna.
+      $blast_submission['target_file'] = $blastdb_with_path;
 
       $config_blast_path = $this->configFactory->get('tripal_blast.settings')
         ->get('tripal_blast_config_general.path');
