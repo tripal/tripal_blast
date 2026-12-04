@@ -330,7 +330,8 @@ class TripalBlastForm extends FormBase {
     // We don't current support this well so disabling for now.
     $config_query_upload = $this->configFactory->get('tripal_blast.settings')
       ->get('tripal_blast_config_upload.allow_query') ?? TRUE;
-    if ($config_query_upload) {
+    // Anonymous users cannot upload files. Show only if logged in.
+    if ($config_query_upload && $this->currentUser->id()) {
       // Upload a file as an alternative to enter a query sequence.
       $form['B']['query']['upload'] = [
         '#type' => 'fieldset',
@@ -393,7 +394,8 @@ class TripalBlastForm extends FormBase {
 
     $config_target_upload = $this->configFactory->get('tripal_blast.settings')
       ->get('tripal_blast_config_upload.allow_target') ?? TRUE;
-    if ($config_target_upload) {
+    // Anonymous users cannot upload files. Show only if logged in.
+    if ($config_target_upload && $this->currentUser->id()) {
 
       //
       // # FIELD: HTML5 TARGET FILE UPLOAD.
