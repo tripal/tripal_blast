@@ -103,14 +103,14 @@ class TripalBlastConfigurationForm extends ConfigFormBase {
     $form['file_upload']['fld_checkbox_blast_query_upload'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable Query Sequence Upload'),
-      '#description' => $this->t('When checked, a query file upload field will be available on BLAST request forms.'),
+      '#description' => $this->t('When checked, a query file upload field will be available on BLAST request forms. This will not be available to anonymous users.'),
       '#default_value' => $config->get('tripal_blast_config_upload.allow_query'),
     ];
 
     $form['file_upload']['fld_checkbox_blast_target_upload'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable Target Sequence Upload'),
-      '#description' => $this->t('When checked, a target file upload field will be available on BLAST request forms.'),
+      '#description' => $this->t('When checked, a target file upload field will be available on BLAST request forms. This will not be available to anonymous users.'),
       '#default_value' => $config->get('tripal_blast_config_upload.allow_target'),
     ];
 
