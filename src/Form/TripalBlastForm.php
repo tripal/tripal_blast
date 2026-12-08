@@ -159,6 +159,22 @@ class TripalBlastForm extends FormBase {
     // Attach library - service, style and JS.
     $form['#attached']['library'][] = 'tripal_blast/tripal-blast-programs';
 
+    // If the path to the blast binary has not been configured, and it
+    // is not availabe in the system PATH, then we will not
+    // show the form to the user. Use blastn to test.
+    $config = $this->configFactory->get('tripal_blast.settings');
+    $blast_path = $config->get('tripal_blast_config_general.path');
+    $program = $blast_path . 'blastn';
+    $output = shell_exec("command -v '" . $program . "'");
+    if (!$output) {
+      $form['config_error'] = [
+        '#markup' => '<strong>'
+          . $this->t('The blast program path has not yet been configured by the site admin')
+          . '</strong>',
+      ];
+      return $form;
+    }
+
     // Set the BLAST variables.
     $query_type = $query;
     $db_type = $db;
