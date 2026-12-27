@@ -5,7 +5,7 @@ We do not have a tripal daemon like we did with Tripal 3, so as things currently
 you need to find a service or method for automatically running users' BLAST jobs.
 
 The simplest option would be to create a line in your system's cron configuration
-to run blast jobs using a `drush` command.
+to run blast jobs using a `dr` command.
 However, the finest time resolution for a cron job is one minute, and this
 can leave your site users sometimes waiting for more time than is necessary.
 We can instead create a systemd service configuration to check for blast jobs more frequently.
@@ -18,7 +18,7 @@ First set up the service file. Let's call it
 ```
 
 Using sudo permissions and your preferred editor, create the file with the following content,
-but alter the drush path, username, and directory paths as appropriate for your configuration:
+but alter the dr path, username, and directory paths as appropriate for your configuration:
 
 ```
 [Unit]
@@ -27,7 +27,7 @@ After=network.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/drush trp-run-jobs --username=drupaladmin --root=/var/www/sitedir
+ExecStart=/usr/local/bin/dr trp-run-jobs --username=drupaladmin --root=/var/www/sitedir
 User=www-data
 WorkingDirectory=/var/www/sitedir/
 StandardOutput=append:/var/log/tripal_jobs.log
