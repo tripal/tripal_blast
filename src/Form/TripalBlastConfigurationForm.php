@@ -39,7 +39,7 @@ class TripalBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     // Configuration/module variables.
     $config = $this->config(static::SETTINGS);
 
