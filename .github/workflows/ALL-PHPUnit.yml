@@ -57,8 +57,8 @@ jobs:
       - name: Run Automated testing
         uses: tripal/test-tripal-action@v1.10
         with:
-          directory-name: $PKG_NAME
-          modules: $MODULES
+          directory-name: ${{ env.PKG_NAME }}
+          modules: ${{ env.MODULES }}
           build-image: TRUE
           dockerfile: 'Dockerfile'
           php-version: ${{ matrix.php-version }}
