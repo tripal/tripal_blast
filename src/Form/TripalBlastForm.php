@@ -137,7 +137,7 @@ class TripalBlastForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, $query = NULL, $db = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, $query = NULL, $db = NULL): array {
     // Add a warning, if need be (to be used for temporary message
     // like down-for-maintenance).
     $config_warning_text = $this->configFactory->get('tripal_blast.settings')
