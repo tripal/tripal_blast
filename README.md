@@ -27,9 +27,9 @@ then be expanded to include additional information including the alignment.
 Download formats are allow users to download these results in the familiar
 tabular, GFF3 or HTML NCBI formats.
 
-## Upgrade to Tripal4 and Drupal10
+## Upgrade to Tripal4 and Drupal11
 
-This module is currently being actively upgraded to Drupal 10. **It should not
+This module is currently being actively upgraded to Drupal 11. **It should not
 yet be installed on a production site and given to users ;-) but we're getting
 there! For the current progress, check in the
 [upgrade release milestone](https://github.com/tripal/tripal_blast/milestone/1)
@@ -49,23 +49,23 @@ The following compatibility is proven via automated testing workflows.
 
 ![Tripal Version for following tests](https://img.shields.io/badge/Tripal-4.x--dev-green)
 
-| PHP\Drupal | 10.6.x              | 11.3.x              | 11.4.x              |
+| PHP\Drupal | 11.4.x              | 11.5.x              | 12.0.x              |
 |------------|---------------------|---------------------|---------------------|
-| **PHP8.2** | ![Grid82-106-Badge] |                     |                     |
-| **PHP8.3** | ![Grid83-106-Badge] | ![Grid83-113-Badge] | ![Grid83-114-Badge] |
-| **PHP8.4** | ![Grid84-106-Badge] | ![Grid84-113-Badge] | ![Grid84-114-Badge] |
-| **PHP8.5** |                     | ![Grid85-113-Badge] | ![Grid85-114-Badge] |
+| **PHP8.3** | ![Grid83-114-Badge] | ![Grid83-115-Badge] |                     |
+| **PHP8.4** | ![Grid84-114-Badge] | ![Grid84-115-Badge] |                     |
+| **PHP8.5** | ![Grid85-114-Badge] | ![Grid85-115-Badge] | ![Grid85-120-Badge] |
+| **PHP8.6** |                     |                     | not yet supported   |
 
 
-[Grid82-106-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.2_D10_6x.yml/badge.svg
-[Grid83-106-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.3_D10_6x.yml/badge.svg
-[Grid83-113-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.3_D11_3x.yml/badge.svg
 [Grid83-114-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.3_D11_4x.yml/badge.svg
-[Grid84-106-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.4_D10_6x.yml/badge.svg
-[Grid84-113-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.4_D11_3x.yml/badge.svg
+[Grid83-115-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.3_D11_5x.yml/badge.svg
+
 [Grid84-114-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.4_D11_4x.yml/badge.svg
-[Grid85-113-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.5_D11_3x.yml/badge.svg
+[Grid84-115-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.4_D11_5x.yml/badge.svg
+
 [Grid85-114-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.5_D11_4x.yml/badge.svg
+[Grid85-115-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.5_D11_5x.yml/badge.svg
+[Grid85-120-Badge]: https://github.com/tripal/tripal_blast/actions/workflows/MAIN-phpunit-php8.5_D12_0x.yml/badge.svg
 
 ## Docker
 
