@@ -122,10 +122,7 @@ class TripalBlastJobServiceTest extends ChadoTestKernelBase {
       ->getPath();
 
     // We need to mock the logger to test the progress reporting.
-    $mock_logger = $this->getMockBuilder(TripalLogger::class)
-      ->onlyMethods(['error', 'warning'])
-      ->getMock();
-
+    $mock_logger = $this->createStub(TripalLogger::class);
     $mock_logger->method('error')
       ->willReturnCallback(function ($message, $context, $options) {
         print str_replace(array_keys($context), $context, $message);
@@ -773,11 +770,7 @@ class TripalBlastJobServiceTest extends ChadoTestKernelBase {
    */
   #[DataProvider('provideDataFortestCreateBlastJobBlastDb')]
   public function testCreateBlastJobBlastDb(mixed $value, array $job_parameters, string $expected_exception) {
-    $blast_database_service = $this->getMockBuilder(TripalBlastDatabaseService::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['getDatabaseConfig'])
-      ->getMock();
-
+    $blast_database_service = $this->createStub(TripalBlastDatabaseService::class);
     $blast_database_service->method('getDatabaseConfig')->willReturn($value);
     $this->container->set('tripal_blast.database_service', $blast_database_service);
 
@@ -855,10 +848,7 @@ class TripalBlastJobServiceTest extends ChadoTestKernelBase {
         $job_parameters[$file_path] = $this->fixture_dir . '/' . $job_parameters[$file_path];
       }
     }
-    $blast_database_service = $this->getMockBuilder(TripalBlastDatabaseService::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['getDatabaseConfig'])
-      ->getMock();
+    $blast_database_service = $this->createStub(TripalBlastDatabaseService::class);
     $blast_database_service->method('getDatabaseConfig')->willReturn($config_vals);
     $this->container->set('tripal_blast.database_service', $blast_database_service);
 
