@@ -23,7 +23,7 @@ class TripalBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'blast_ui_configuration';
   }
 
