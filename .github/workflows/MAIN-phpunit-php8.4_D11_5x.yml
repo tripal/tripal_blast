@@ -14,18 +14,18 @@ permissions: read-all
 
 jobs:
   running-tests:
-    name: 'PHP 8.3 - Drupal 11.3.x - PostgreSQL 18'
+    name: 'PHP 8.4 - Drupal 11.5.x - PostgreSQL 18'
     runs-on: 'ubuntu-latest'
     steps:
       - name: 'Checkout Repository'
-        uses: 'actions/checkout@v6'
+        uses: 'actions/checkout@v7'
       - name: 'Run Automated testing'
-        uses: 'tripal/test-tripal-action@v1.9'
+        uses: 'tripal/test-tripal-action@v1.10'
         with:
           directory-name: 'tripal_blast'
           modules: 'tripal_blast'
-          php-version: '8.3'
-          drupal-version: '11.3.x'
+          php-version: '8.4'
+          drupal-version: '11.5.x'
           pgsql-version: '18'
           build-image: TRUE
           dockerfile: 'Dockerfile'
