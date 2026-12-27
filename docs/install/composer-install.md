@@ -14,9 +14,9 @@ In the meantime, you can install this module in an existing Drupal/Tripal site a
 cd DRUPALROOT/modules/contrib
 git clone https://github.com/tripal/tripal_blast
 ```
-2. Enable the module in your site. This can be done on the command line via Drush or through the UI by going to Administration Toolbar > Extend and selecting the checkbox beside Tripal BLAST before clicking "Install".
+2. Enable the module in your site. This can be done on the command line via `dr` or through the UI by going to Administration Toolbar > Extend and selecting the checkbox beside Tripal BLAST before clicking "Install".
 ```
-drush en tripal_blast
+dr en tripal_blast
 ```
 
 !!! note "Process once Composer is available"

@@ -1,5 +1,5 @@
 
-# Managing BLAST databases
+# Creating new BLAST databases
 
 !!! warning "Under Development"
 
@@ -9,7 +9,7 @@
 
 NCBI Blast+ comes with a program names `makeblastdb` which we will use to format a fasta file into a blast database.
 
-Arguements for makeblastdb command:
+Arguments for makeblastdb command:
 
 - `-dbtype` indicates the type of sequence in the fasta file. It can be either `nucl` or `prot`
 - `-parse_seqids` indicates that you want to parse the fasta headers to be used by the blast query program
