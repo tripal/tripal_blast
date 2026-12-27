@@ -50,6 +50,10 @@ class TripalBlastDrushCommandsTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
 
+    if (version_compare(\Drupal::VERSION, '11.5-dev', '>=')) {
+      $this->markTestSkipped('Legacy drush tests only apply to Drupal <=11.4');
+    }
+
     // Initialize services.
     $drupal_connection = \Drupal::database();
     $file_system = \Drupal::service('file_system');
