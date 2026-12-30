@@ -1,14 +1,15 @@
 ARG drupalversion='dev-main'
 ARG phpversion='8.5'
-ARG pgsqlversion="18"
-FROM tripalproject/tripaldocker:drupal${drupalversion}-php${phpversion}-pgsql${pgsqlversion}
+ARG pgsqlversion='18'
+ARG buildplatform='linux/amd64'
+FROM --platform=${buildplatform} tripalproject/tripaldocker:drupal${drupalversion}-php${phpversion}-pgsql${pgsqlversion}
 
 ## Redefine the global args so that they are within the build scope.
 ARG drupalversion
 
-LABEL org.opencontainers.image.source=https://github.com/tripal/tripal_blast
-LABEL org.opencontainers.image.description="Provides a demonstration of the Tripal BLAST module installed in the most recent version of Tripal 4"
-LABEL org.opencontainers.image.licenses=GPL-3.0-or-later
+LABEL org.opencontainers.image.source='https://github.com/tripal/tripal_blast'
+LABEL org.opencontainers.image.description='Provides a demonstration of the Tripal BLAST module installed in the most recent version of Tripal 4'
+LABEL org.opencontainers.image.licenses='GPL-3.0-or-later'
 
 COPY . /var/www/drupal/web/modules/contrib/tripal_blast
 
