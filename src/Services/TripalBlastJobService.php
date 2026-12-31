@@ -751,15 +751,19 @@ class TripalBlastJobService implements TrustedCallbackInterface {
       throw new \Exception("Unable to find the BLAST database (i.e.: $database). Please ensure you have supplied the absolute path not including the file format endings.");
     }
 
-    // The BLAST executeable.
+    // Validate that the BLAST executable exists.
+    // If $blast_path is empty, the program has to be findable
+    // through the system $PATH.
     $program = $blast_path . $program;
-    if (!file_exists($program)) {
+    $output = shell_exec("command -v '" . $program . "'");
+    if (!$output) {
       throw new \Exception("Unable to find the BLAST executable (i.e.: /usr/bin/blastn). This can be changed in the admin settings; you supplied: $program");
     }
 
-    // The blast db formatter executable.
+    // Validate that the blast db formatter executable exists.
     $blast_formatter_command = $blast_path . 'blast_formatter';
-    if (!file_exists($blast_formatter_command)) {
+    $output = shell_exec("command -v '" . $blast_formatter_command . "'");
+    if (!$output) {
       throw new \Exception("Unable to find the BLAST Formatter executable (i.e.: /usr/bin/blast_formatter). This can be changed in the admin settings; you supplied: $blast_formatter_command");
     }
 

@@ -23,14 +23,14 @@ class TripalBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'blast_ui_configuration';
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return [
       static::SETTINGS,
     ];
@@ -39,7 +39,7 @@ class TripalBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     // Configuration/module variables.
     $config = $this->config(static::SETTINGS);
 

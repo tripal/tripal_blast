@@ -29,7 +29,7 @@ class TripalBlastLinkoutLinkTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $url_generator = $this->createMock(UrlGeneratorInterface::class);
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
     $url_generator
       ->method('generateFromRoute')
       ->willReturn(new GeneratedUrl());
@@ -46,7 +46,7 @@ class TripalBlastLinkoutLinkTest extends UnitTestCase {
   public function testCreateLink(): void {
 
     $messages = [];
-    $logger = $this->createMock(TripalLogger::class);
+    $logger = $this->createStub(TripalLogger::class);
     $logger->method('error')
       ->willReturnCallback(function ($message, array $context = []) use (&$messages) {
         $messages[] = [

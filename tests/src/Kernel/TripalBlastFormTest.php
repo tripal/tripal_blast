@@ -636,11 +636,7 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
    * Tests buildForm recent job display.
    */
   public function testBuildFormDisplaysRecentJobs(): void {
-    $job_service = $this->getMockBuilder(TripalBlastJobService::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['jobsCountRecentJobs', 'jobsCreateTable'])
-      ->getMock();
-
+    $job_service = $this->createStub(TripalBlastJobService::class);
     $job_service->method('jobsCountRecentJobs')->willReturn(1);
     $job_service->method('jobsCreateTable')->willReturn(['#type' => 'table']);
     $this->container->set('tripal_blast.job_service', $job_service);
@@ -661,11 +657,7 @@ class TripalBlastFormTest extends ChadoTestKernelBase {
     $query = ">query\nACGT";
     $query_file_uri = $this->createTempFile('resubmit_query.fasta', $query);
 
-    $job_service = $this->getMockBuilder(TripalBlastJobService::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['jobsBlastRevealSecret', 'jobsGetJobByJobId'])
-      ->getMock();
-
+    $job_service = $this->createStub(TripalBlastJobService::class);
     $job_service->method('jobsBlastRevealSecret')->willReturn(42);
     $job_service->method('jobsGetJobByJobId')->willReturn((object) [
       'blastdb' => (object) ['nid' => 99],
